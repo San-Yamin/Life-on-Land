@@ -251,3 +251,61 @@ All animations use **cubic-bezier(0.4, 0, 0.2, 1)** easing for natural motion an
 | Stats | Plain numbers | Gradient-text + subtle shadow |
 | Schema cards | Basic lists | Border color accent + hover slide |
 | Mobile menu | No menu | Full-screen overlay with cross button |
+
+## 📈 Data Visualizations (Chart.js)
+
+The website now includes interactive Chart.js visualizations demonstrating key database capabilities with **sample demonstration data** labeled as such:
+
+### **Chart visualizations included:**
+
+1. **Forest Cover Change (2022-2024)** - Bar chart showing deforested vs reforested hectares per forest region
+   - Data: Sample annual observations per the 5 Myanmar forest regions
+   - All data points sourced from the `forest_cover_change` sample table
+
+2. **Carbon Sequestration by Forest Type** - Dual-bar chart comparing CO2 sequestered (tonnes) vs emitted (tonnes)
+   - Data: Sample values from the `carbon_sequestration` table
+   - Demonstrates the net CO2 balance calculation functionality
+
+3. **Biodiversity Hotspots Growth Rate** - Bar chart showing species population percentage growth
+   - Data: Sample growth percentages for key species (Asian Elephant, Tiger, Irrawaddy Dolphin, etc.)
+   - Related to the `biodiversity_health_index()` function
+
+4. **Climate Observations** - Dual-bar chart showing average temperature (°C) and total precipitation (mm) by region
+   - Data: Sample climate metrics from the `climate_metrics` table
+   - Demonstrates the `vw_climate_summary` view functionality
+
+### **Important Note:**
+All charts display **sample/demonstration data** drawn from the included SQL schema. The visualizations are designed to:
+- Showcase the types of analysis possible with the SQL database
+- Provide visual context for the database capabilities
+- Serve as demonstration material for presentations and portfolios
+- Be replaceable with real-time data via API integration
+
+### **Technical Implementation:**
+- Chart.js 4.4.0 integrated via CDN
+- All charts are responsive and resize with browser width
+- JavaScript initialized on page load with `DOMContentLoaded` event
+- Chart configurations are in the `<script>` section at the bottom of `index.html`
+- No backend database connection required - charts use hardcoded sample data
+
+### **To Replace with Real Data:**
+1. Connect the frontend to a backend API that queries the SQL database
+2. Replace the `labels` and `data` arrays with fetch results
+3. Maintain the same chart types and label structure for consistency
+4. Add loading states and error handling as needed
+
+## 🆕 Latest Features Summary
+
+The project now includes:
+- ✅ **5-section website** representing the environmental monitoring system
+- ✅ **New color palette** (#143C32, #437B5C, #C5D9B0, #F7F6F0, #D4A95A)
+- ✅ **Fixed CSS variables** and navigation IDs
+- ✅ **Working mobile menu** with hamburger toggle
+- ✅ **Chart.js 4 visualizations** demonstrating SQL capabilities
+- ✅ **Full SQL schema** with 6 tables, functions, and procedures
+- ✅ **Project documentation** with SDG 15 alignment
+- ✅ **Accessibility features** (skip links, focus states, ARIA)
+- ✅ **Complete responsiveness** from 1600px to 320px
+
+**GitHub Repository**: https://github.com/San-Yamin/Life-on-Land
+**Latest Commit**: `2634de8` - Add Chart.js data visualizations demonstrating SQL capabilities
