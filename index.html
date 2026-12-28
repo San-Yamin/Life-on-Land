@@ -1,336 +1,130 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Life on Land - SQL Database Project</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore a SQL-based environmental monitoring project for five forest regions in Myanmar.">
+  <title>Life on Land — Myanmar Forest Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/data.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
 <body>
-
-    <!-- Skip Link for Accessibility -->
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-
-    <!-- Header -->
-    <header>
-        <div class="container">
-            <nav>
-                <div class="logo">
-                    <h1>Life <span>on</span> Land</h1>
-                </div>
-                <ul class="nav-links" id="navLinks">
-                    <li><a href="#overview">Overview</a></li>
-                    <li><a href="#features">Features</a></li>
-                    <li><a href="#database">Database</a></li>
-                    <li><a href="#quickstart">Quick Start</a></li>
-                    <li><a href="#documentation">Documentation</a></li>
-                </ul>
-                <div class="menu-toggle" id="mobileMenu" aria-label="Open navigation menu">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
-            </nav>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <nav class="container nav" aria-label="Main navigation">
+      <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"></span><span>Life<span class="brand-on"> on </span>Land</span></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+      <div id="nav-links" class="nav-links">
+        <a href="#overview">Overview</a><a href="#insights">Data explorer</a><a href="#database">Database</a><a href="#quickstart">Quick start</a>
+        <a class="nav-github" href="https://github.com/San-Yamin/Life-on-Land">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero container" id="home" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="dot"></span> SDG 15 · Life on land</div>
+        <h1 id="hero-title">The future of forests<br> starts with <em>data.</em></h1>
+        <p class="hero-description">An environmental database project exploring deforestation, carbon, biodiversity and climate patterns across five forest regions in Myanmar.</p>
+        <div class="hero-actions"><a href="#insights" class="button primary">Explore the data <span aria-hidden="true">↗</span></a><a href="#database" class="button secondary">View database</a></div>
+        <div class="hero-meta"><span class="dot"></span> SQL research project · 2022–2024</div>
+      </div>
+      <div class="hero-media">
+        <div class="image-label"><span class="location-mark">●</span> MYANMAR · FOREST ECOSYSTEMS</div>
+        <div class="image-bottom"><span>Life on Land</span><small>Illustrative forest landscape</small></div>
+      </div>
+    </section>
+    <div class="container">
+      <div class="stats-strip" aria-label="Project scope">
+        <div><span class="stat-value">05</span><span>Forest regions</span></div>
+        <div><span class="stat-value">3</span><span>Years of sample data</span></div>
+        <div><span class="stat-value">06</span><span>SQL tables</span></div>
+        <div><span class="stat-value">04</span><span>Analytics views</span></div>
+      </div>
+    </div>
+    <section class="section container" id="overview">
+      <div class="section-heading split"><div><span class="eyebrow">Project overview</span><h2>One ecosystem.<br>Four perspectives.</h2></div><p>Life on Land organizes environmental records into a relational database to support forest monitoring, conservation analysis and sustainable land management.</p></div>
+      <div class="feature-grid" id="features">
+        <article class="feature-card"><span class="feature-icon forest-icon" aria-hidden="true">♧</span><h3>Forest cover</h3><p>Compare annual forest loss, restoration and net area changes.</p><span class="feature-detail">Hectares · Annual trends</span></article>
+        <article class="feature-card"><span class="feature-icon carbon-icon" aria-hidden="true">CO₂</span><h3>Carbon</h3><p>Explore carbon sequestration and emissions across forest types.</p><span class="feature-detail">Tonnes · Carbon balance</span></article>
+        <article class="feature-card"><span class="feature-icon biodiversity-icon" aria-hidden="true">✳</span><h3>Biodiversity</h3><p>Examine species population records and conservation designations.</p><span class="feature-detail">Species · Population</span></article>
+        <article class="feature-card"><span class="feature-icon climate-icon" aria-hidden="true">☀</span><h3>Climate</h3><p>Track temperature, precipitation and drought severity.</p><span class="feature-detail">°C · Rainfall</span></article>
+      </div>
+    </section>
+    <section class="insights-section" id="insights">
+      <div class="container section">
+        <div class="section-heading split"><div><span class="eyebrow">Data explorer</span><h2>See the bigger picture.</h2></div><p>Explore records from the project’s SQL sample dataset. These are demonstration values, not validated field measurements or live data.</p></div>
+        <div class="dashboard">
+          <div class="dashboard-header">
+            <div><span class="sample-label"><span class="dot"></span> Sample dataset</span><h3>Environmental snapshot</h3></div>
+            <div class="filters"><label>Forest region<select id="region"><option value="all">All regions</option></select></label><label>Year<select id="year"><option>2024</option><option>2023</option><option>2022</option></select></label></div>
+          </div>
+          <div class="kpis" aria-live="polite">
+            <div class="kpi"><span>Forest loss</span><strong id="loss">—</strong><small>Hectares deforested</small></div>
+            <div class="kpi"><span>Forest restored</span><strong id="gain">—</strong><small>Hectares reforested</small></div>
+            <div class="kpi"><span>Net area change</span><strong id="net">—</strong><small>Restored minus lost (ha)</small></div>
+            <div class="kpi"><span>Mean temperature</span><strong id="temp">—</strong><small>Across selected records</small></div>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel trend-panel">
+              <div class="panel-header"><div><h4>Forest cover change</h4><p>Loss versus restoration in hectares</p></div></div>
+              <div class="legend"><span><i class="loss-swatch"></i> Forest loss</span><span><i class="gain-swatch"></i> Restoration</span></div>
+              <div id="chart" class="chart" role="img" aria-label="Annual forest cover change chart"></div>
+              <div class="chart-note">Highlighted row indicates the selected year.</div>
+            </article>
+            <article class="panel">
+              <div class="panel-header"><div><h4>Carbon & biodiversity</h4><p>Selected region and year</p></div></div>
+              <div class="metric-line"><div><span>Carbon sequestered</span><small>Tonnes of carbon (C)</small></div><strong id="carbon">—</strong></div>
+              <div class="metric-line"><div><span>CO₂ emitted</span><small>Tonnes of CO₂</small></div><strong id="emissions">—</strong></div>
+              <div class="metric-line"><div><span>Species recorded</span><small>Unique names in sample</small></div><strong id="species">—</strong></div>
+              <div class="metric-line"><div><span>Mean rainfall</span><small>Millimetres</small></div><strong id="rainfall">—</strong></div>
+              <p id="biodiversity-note" class="data-note">Biodiversity records are available for 2023 only.</p>
+            </article>
+          </div>
+          <div class="table-heading"><h4>Forest records <span id="table-year">2024</span></h4><span id="record-count">5 records</span></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Forest records table">
+            <table><thead><tr><th scope="col">Forest / region</th><th scope="col">Forest type</th><th scope="col">Loss (ha)</th><th scope="col">Restored (ha)</th><th scope="col">Net (ha)</th></tr></thead><tbody id="forest-rows"></tbody></table>
+          </div>
+          <p class="dashboard-footnote">Source: sample INSERT statements in <a href="life_on_land_schema.sql">life_on_land_schema.sql</a>. Values are calculated in the browser; no database connection is required.</p>
         </div>
-    </header>
-
-    <!-- Main Content -->
-    <main id="main-content">
-
-        <!-- Hero Section -->
-        <section class="hero">
-            <div class="container">
-                <div class="hero-content">
-                    <h2>Monitoring Deforestation &amp; Land Degradation</h2>
-                    <p class="subheading">A comprehensive SQL database project for sustainable land management and forest conservation</p>
-                    <div class="hero-actions">
-                        <a href="#quickstart" class="btn-primary">Get Started</a>
-                        <a href="https://github.com/San-Yamin/Life-on-Land" class="btn-secondary">View on GitHub</a>
-                    </div>
-                </div>
-                <div class="hero-meta">
-                    <span>🌍 Focus: Myanmar Forests</span>
-                    <span>📊 Study Period: 2022-2024</span>
-                    <span>🗄️ 6 SQL Tables</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- Environmental Overview Section -->
-        <section id="overview" class="section section-overview">
-            <div class="container">
-                <div class="section-header">
-                    <h2>🌍 Project Overview</h2>
-                    <p>Life on Land is designed to address the needs by providing a comprehensive database that tracks and analyzes key environmental metrics in forests situated in Myanmar.</p>
-                </div>
-                <div class="overview-content">
-                    <div class="overview-text">
-                        <h3>Project Purpose</h3>
-                        <p>This SQL database project is designed to monitor deforestation and land degradation, supporting sustainable land management practices. The project tracks critical aspects of terrestrial ecosystems, specifically focusing on forests in Myanmar.</p>
-                        <p>The project provides valuable insights into biodiversity and forest ecosystem changes, enabling data-driven decisions for conservation and sustainable resource management. It is built to support Sustainable Development Goal 15: Life on Land.</p>
-                    </div>
-                    <div class="overview-stats">
-                        <div class="stat">
-                            <span class="number">6</span>
-                            <span>Database Tables</span>
-                        </div>
-                        <div class="stat">
-                            <span class="number">3</span>
-                            <span>Study Years</span>
-                        </div>
-                        <div class="stat">
-                            <span class="number">5</span>
-                            <span>Myanmar Regions</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Features Section -->
-        <section id="features" class="section section-features">
-            <div class="container">
-                <div class="section-header">
-                    <h2>🌟 Features</h2>
-                    <p>Core capabilities of the Life on Land SQL database system.</p>
-                </div>
-                <div class="features-grid">
-                    <div class="feature-card">
-                        <div class="icon">🌲</div>
-                        <h3>Forest Monitoring</h3>
-                        <p>Track deforestation and reforestation trends annually with percentage calculations and net change metrics. Monitors forest area changes between 2022-2024.</p>
-                    </div>
-                    <div class="feature-card">
-                        <div class="icon">💚</div>
-                        <h3>Carbon Accounting</h3>
-                        <p>Calculate carbon sequestration rates, CO2 emissions, and net balance by forest type with automatic conversions and carbon credit calculations.</p>
-                    </div>
-                    <div class="feature-card">
-                        <div class="icon">🦋</div>
-                        <h3>Biodiversity Tracking</h3>
-                        <p>Monitor species populations and identify designated hotspots with conservation status. Calculate biodiversity health index (0-100 scale) based on species growth and conservation weighting.</p>
-                    </div>
-                    <div class="feature-card">
-                        <div class="icon">🌡️</div>
-                        <h3>Climate Metrics</h3>
-                        <p>Record and analyze temperature, precipitation, and drought severity data by location and year. Track climate metrics across five forest regions.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Database Section -->
-        <section id="database" class="section section-database">
-            <div class="container">
-                <div class="section-header">
-                    <h2>🗄️ Database</h2>
-                    <p>The SQL database structure supporting the Life on Land project.</p>
-                </div>
-                <div class="db-summary">
-                    <div class="db-table">
-                        <h3>forests</h3>
-                        <p>Forest region metadata (name, type, area, location, coordinates, established year, source URL).</p>
-                    </div>
-                    <div class="db-table">
-                        <h3>forest_cover_change</h3>
-                        <p>Annual deforestation/reforestation tracking (2022-2024). Deforested/hectares, reforested hectares, net change, percentage calculations.</p>
-                    </div>
-                    <div class="db-table">
-                        <h3>carbon_sequestration</h3>
-                        <p>Carbon stored (tonnes), CO2 emitted (tonnes), net CO2 balance, sequestration rate per hectare. Automatic calculations via generated columns.</p>
-                    </div>
-                    <div class="db-table">
-                        <h3>biodiversity_hotspots</h3>
-                        <p>Species populations, growth rates, conservation status, hotspot designation. Automatic percentage increase calculations.</p>
-                    </div>
-                    <div class="db-table">
-                        <h3>climate_metrics</h3>
-                        <p>Average temperature (°C), total precipitation (mm), temperature range, drought severity (None/Moderate/Severe/Extreme).</p>
-                    </div>
-                    <div class="db-table">
-                        <h3>user_logins</h3>
-                        <p>System access tracking (username, login year, login count). Usage statistics for the monitoring system.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SQL Capabilities Section -->
-        <section id="sql-capabilities" class="section section-sql">
-            <div class="container">
-                <div class="section-header">
-                    <h2>🔍 SQL Capabilities</h2>
-                    <p>Stored functions and procedures for environmental analysis.</p>
-                </div>
-                <div class="sql-features">
-                    <div class="sql-feature">
-                        <h3>⚠️ Deforestation Alerts</h3>
-                        <p>Function checks if deforestation exceeds thresholds (HIGH >2%, MODERATE >1%, LOW ≤1%). Returns alert status per forest per year.</p>
-                        <small>SQL Function: check_deforestation_alert(forest_id, year)</small>
-                    </div>
-                    <div class="sql-feature">
-                        <h3>💰 Carbon Credits</h3>
-                        <p>Function calculates potential carbon credits based on net positive carbon sequestration. Rate: $5 per tonne CO2 (configurable).</p>
-                        <small>SQL Function: calculate_carbon_credits(forest_id, year)</small>
-                    </div>
-                    <div class="sql-feature">
-                        <h3>🏥 Biodiversity Health Index</h3>
-                        <p>Function calculates health index (0-100) based on species growth (40%) and conservation status weighting (60%). Critically Endangered=0, Least Concern=100.</p>
-                        <small>SQL Function: biodiversity_health_index(forest_id, year)</small>
-                    </div>
-                    <div class="sql-feature">
-                        <h3>📄 Annual Report</h3>
-                        <p>Stored procedure generates comprehensive annual reports covering forest cover change, carbon sequestration, biodiversity health, climate metrics, and overall health scores.</p>
-                        <small>SQL Procedure: CALL generate_annual_report(year)</small>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Quick Start Section -->
-        <section id="quickstart" class="section section-quickstart">
-            <div class="container">
-                <div class="section-header">
-                    <h2>🚀 Quick Start</h2>
-                    <p>Get the Life on Land database up and running in 3 simple steps.</p>
-                </div>
-                <div class="install-steps">
-                    <div class="step">
-                        <div class="step-number">1</div>
-                        <div class="step-content">
-                            <h3>Clone the Repository</h3>
-                            <p>git clone https://github.com/San-Yamin/Life-on-Land.git</p>
-                        </div>
-                    </div>
-                    <div class="step">
-                        <div class="step-number">2</div>
-                        <div class="step-content">
-                            <h3>Import the Schema</h3>
-                            <p>MySQL: mysql -u username -p life_on_land &lt; life_on_land_schema.sql</p>
-                            <p>PostgreSQL: psql -U username -d life_on_land -f life_on_land_schema.sql</p>
-                        </div>
-                    </div>
-                    <div class="step">
-                        <div class="step-number">3</div>
-                        <div class="step-content">
-                            <h3>Start Querying</h3>
-                            <p>Use the included sample queries or customize for your data. Run sample queries to explore the database capabilities.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Documentation Section -->
-        <section id="documentation" class="section section-documentation">
-            <div class="container">
-                <div class="section-header">
-                    <h2>📄 Documentation</h2>
-                    <p>Project documentation, methodology, and SDG alignment.</p>
-                </div>
-                <div class="doc-content">
-                    <div class="doc-section">
-                        <h3>📚 Project Methodology</h3>
-                        <p>The project is designed to address the needs by providing a comprehensive database that tracks and analyzes key environmental metrics in forests situated in Myanmar. Data sources include forestdepartmentgov.mm and worldrainforest.com.</p>
-                        <p>Calculations include: forest cover change (deforested/reforested areas), carbon sequestration rates, biodiversity hotspot identification, climate metrics (temperature/precipitation), and CO2 balance analysis.</p>
-                    </div>
-                    <div class="doc-section">
-                        <h3>🎯 SDG 15 Alignment</h3>
-                        <p>This project contributes to <strong>Sustainable Development Goal 15: Life on Land</strong> by supporting:</p>
-                        <ul>
-                            <li>Sustainable forest management</li>
-                            <li>Combating deforestation</li>
-                            <li>Halting biodiversity loss</li>
-                            <li>Land degradation monitoring</li>
-                        </ul>
-                    </div>
-                    <div class="doc-section">
-                        <h3>📦 Repository Contents</h3>
-                        <ul>
-                            <li><strong>life_on_land_schema.sql</strong> - Complete SQL database schema with 6 tables, sample data, functions, procedures, and views</li>
-                            <li><strong>index.html</strong> - Project website (frontend demonstration)</li>
-                            <li><strong>style.css</strong> - Project website styling</li>
-                            <li><strong>README.md</strong> - Project documentation and setup instructions</li>
-                        </ul>
-                        <p>Full source code and SQL schema available at: <a href="https://github.com/San-Yamin/Life-on-Land" target="_blank">https://github.com/San-Yamin/Life-on-Land</a></p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-brand">
-                    <h3>Life <span>on</span> Land</h3>
-                    <p>SQL Database for Forest Monitoring &amp; Conservation</p>
-                </div>
-                <div class="footer-links">
-                    <h4>Quick Links</h4>
-                    <ul>
-                        <li><a href="https://github.com/San-Yamin/Life-on-Land">GitHub Repository</a></li>
-                        <li><a href="#overview">Project Overview</a></li>
-                        <li><a href="#features">Features</a></li>
-                        <li><a href="#quickstart">Quick Start</a></li>
-                    </ul>
-                </div>
-                <div class="footer-info">
-                    <h4>About</h4>
-                    <p>Environmental monitoring system for sustainable land management practices.</p>
-                    <p>📍 Focus: Myanmar Forests | 📊 SDG 15: Life on Land</p>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 Life on Land Project. Built with SQL for sustainable development. | <a href="https://github.com/San-Yamin">GitHub</a></p>
-            </div>
+      </div>
+    </section>
+    <section class="section container" id="database">
+      <div class="section-heading split"><div><span class="eyebrow">Database architecture</span><h2>Built on SQL.</h2></div><p>Six relational tables form the foundation of the project, with generated columns, views, stored functions and an annual reporting procedure defined in the schema.</p></div>
+      <div class="architecture">
+        <div class="db-root"><span class="db-label">PRIMARY TABLE</span><h3>forests</h3><p>forest_id · name · type · area · location</p></div>
+        <div class="db-connector"><span>forest_id · one-to-many relationships</span></div>
+        <div class="schema-grid">
+          <details class="schema-card" open><summary><span>forest_cover_change</span><small>Annual cover records</small></summary><div><p>Loss, restoration, area and net change.</p><code>forest_id → forests</code></div></details>
+          <details class="schema-card" open><summary><span>carbon_sequestration</span><small>Carbon records</small></summary><div><p>Stored carbon, emissions and calculated balance.</p><code>forest_id → forests</code></div></details>
+          <details class="schema-card" open><summary><span>biodiversity_hotspots</span><small>Species observations</small></summary><div><p>Population, growth and conservation status.</p><code>forest_id → forests</code></div></details>
+          <details class="schema-card" open><summary><span>climate_metrics</span><small>Climate observations</small></summary><div><p>Temperature, precipitation and drought.</p><code>forest_id → forests</code></div></details>
         </div>
-    </footer>
-
-    <script>
-        // Mobile menu toggle
-        const mobileMenu = document.getElementById('mobileMenu');
-        const navLinks = document.getElementById('navLinks');
-
-        mobileMenu.addEventListener('click', () => {
-            navLinks.classList.toggle('active');
-            mobileMenu.classList.toggle('active');
-        });
-
-        // Close mobile menu on link click
-        document.querySelectorAll('.nav-links a').forEach(link => {
-            link.addEventListener('click', () => {
-                navLinks.classList.remove('active');
-                mobileMenu.classList.remove('active');
-            });
-        });
-
-        // Header shadow on scroll
-        const header = document.querySelector('header');
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 100) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
-            }
-        });
-
-        // Smooth scroll for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            });
-        });
-    </script>
-
+        <div class="standalone"><span class="db-label">STANDALONE TABLE</span><code>user_logins</code><span>Username, year and login count</span></div>
+      </div>
+      <div class="capabilities">
+        <div><h3>Database views</h3><ul><li><code>vw_forest_cover_summary</code></li><li><code>vw_carbon_sequestration_summary</code></li><li><code>vw_biodiversity_growth</code></li><li><code>vw_climate_summary</code></li></ul></div>
+        <div><h3>Functions & procedure</h3><ul><li><code>check_deforestation_alert()</code></li><li><code>calculate_carbon_credits()</code></li><li><code>biodiversity_health_index()</code></li><li><code>generate_annual_report()</code></li></ul></div>
+      </div>
+    </section>
+    <section class="setup-section" id="quickstart">
+      <div class="container section setup-grid">
+        <div><span class="eyebrow">Quick start</span><h2>Explore the source.</h2><p>Clone the project, inspect the schema, and adapt the queries for your own environmental dataset. The interactive explorer runs locally in your browser.</p><a class="button light" href="https://github.com/San-Yamin/Life-on-Land">View GitHub repository <span aria-hidden="true">↗</span></a></div>
+        <div class="code-panel"><div class="code-header"><span>Terminal</span><button class="copy" type="button" data-copy="clone-code">Copy</button></div><pre id="clone-code">git clone https://github.com/San-Yamin/Life-on-Land.git
+cd Life-on-Land
+# Open index.html in your browser.</pre><div class="code-header"><span>Example SQL</span><button class="copy" type="button" data-copy="query-code">Copy</button></div><pre id="query-code">SELECT year,
+       SUM(deforested_hectares) AS forest_loss,
+       SUM(reforested_hectares) AS forest_gain
+FROM forest_cover_change
+GROUP BY year
+ORDER BY year;</pre><p>Review and validate the original schema in MySQL before importing; the frontend uses static sample records.</p></div>
+      </div>
+    </section>
+  </main>
+  <footer id="contact"><div class="container footer-inner"><div><a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"></span>Life<span class="brand-on"> on </span>Land</a><p>Environmental monitoring for sustainable land management.</p></div><div class="footer-links"><a href="#overview">Overview</a><a href="#insights">Data explorer</a><a href="#database">Database</a><a href="https://github.com/San-Yamin/Life-on-Land">GitHub ↗</a></div></div><div class="container footer-bottom"><span>© 2026 Life on Land Project</span><span>Myanmar · Sustainable Development Goal 15</span></div></footer>
 </body>
 </html>
