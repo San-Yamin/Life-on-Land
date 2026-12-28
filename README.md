@@ -309,3 +309,49 @@ The project now includes:
 
 **GitHub Repository**: https://github.com/San-Yamin/Life-on-Land
 **Latest Commit**: `2634de8` - Add Chart.js data visualizations demonstrating SQL capabilities
+
+## 🎯 Project Focus
+
+The **Life on Land** project is a **SQL database project** designed to monitor deforestation and land degradation, supporting sustainable land management practices. This database initiative tracks critical aspects of terrestrial ecosystems, specifically focusing on forests in Myanmar.
+
+### **Core Project Components**
+
+| Component | Description |
+|-----------|-------------|
+| **SQL Database** | 6 main tables with automated calculations via generated columns |
+| **Stored Functions** | deforestation_alerts, carbon_credits, biodiversity_health_index |
+| **Stored Procedure** | generate_annual_report - comprehensive annual reporting |
+| **Database Views** | vw_forest_cover_summary, vw_carbon_sequestration_summary, vw_biodiversity_growth, vw_climate_summary |
+| **Sample Data** | 5 Myanmar forest regions with 3 years (2022-2024) of monitoring data |
+
+### **Project Capabilities**
+
+- **Forest Cover Change**: Track deforestation/reforestation annually (2022-2024) with percentage calculations
+- **Carbon Sequestration**: Calculate carbon stored vs CO2 emitted, net CO2 balance, sequestration rate per hectare
+- **Biodiversity Hotspots**: Monitor species populations, growth rates, conservation status, and health index (0-100)
+- **Climate Metrics**: Record temperature, precipitation, and drought severity by location and year
+- **Sustainable Management**: Support evidence-based land use decisions and SDG 15 alignment
+
+### **Technical Structure**
+
+The repository contains:
+- `life_on_land_schema.sql` - Complete SQL database schema
+- `index.html` - Project website (frontend demonstration)
+- `style.css` - Project website styling  
+- `README.md` - Project documentation and setup instructions
+
+**No backend API connection** is currently implemented. The website serves as a demonstration interface for the SQL database capabilities. Any data visualizations should be considered sample demonstrations.
+
+### **Getting Started**
+
+1. **Clone the repository**: `git clone https://github.com/San-Yamin/Life-on-Land.git`
+2. **Import the schema**: 
+   - MySQL: `mysql -u username -p life_on_land < life_on_land_schema.sql`
+   - PostgreSQL: `psql -U username -d life_on_land -f life_on_land_schema.sql`
+3. **Start querying**: Use included sample queries or customize for your data
+
+### **GitHub Repository**
+
+Full source code available at: [https://github.com/San-Yamin/Life-on-Land](https://github.com/San-Yamin/Life-on-Land)
+
+**This project is ideal for**: university projects, software development portfolios, environmental monitoring demonstrations, and SQL database learning.
