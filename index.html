@@ -8,6 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
 </head>
 <body>
 
@@ -91,7 +93,7 @@
             </div>
         </section>
 
-        <!-- Data Insights Section -->
+        <!-- Data Insights Section with Charts -->
         <section id="data-insights" class="section section-data">
             <div class="container">
                 <div class="section-header">
@@ -99,36 +101,40 @@
                     <p>Forest cover trends, carbon balance, biodiversity metrics, and climate observations from the monitoring system.</p>
                 </div>
                 <div class="data-insights">
+                    <!-- Forest Cover Change Chart -->
                     <div class="insight-card">
                         <div class="icon"><i>🌲</i></div>
                         <div class="card-body">
-                            <h3>Forest Cover Change</h3>
-                            <p>Total deforested and reforested areas summarized annually between 2022-2024. Net change tracked per forest region with percentage calculations.</p>
-                            <small>Sample data: 2022-2024 observations</small>
+                            <h3>Forest Cover Change (2022-2024)</h3>
+                            <canvas id="forestCoverChart" width="400" height="250"></canvas>
+                            <small>Sample data: Annual deforested/reforested hectares per forest region</small>
                         </div>
                     </div>
+                    <!-- Carbon Sequestration Chart -->
                     <div class="insight-card">
                         <div class="icon"><i>💚</i></div>
                         <div class="card-body">
-                            <h3>Carbon Sequestration</h3>
-                            <p>Total carbon sequestered (tonnes) vs CO2 emitted (tonnes) by forest type. Net CO2 balance calculated at $5/tonne carbon credits.</p>
-                            <small>Sample data: Forest inventory & ecological surveys</small>
+                            <h3>Carbon Sequestration by Forest Type</h3>
+                            <canvas id="carbonSequestrationChart" width="400" height="250"></canvas>
+                            <small>Sample data: Total CO2 sequestered (tonnes) vs emitted (tonnes)</small>
                         </div>
                     </div>
+                    <!-- Biodiversity Metrics Chart -->
                     <div class="insight-card">
                         <div class="icon"><i>🦋</i></div>
                         <div class="card-body">
-                            <h3>Biodiversity Metrics</h3>
-                            <p>Species population counts, growth rates, and conservation status across designated hotspots. Health index calculated (0-100 scale).</p>
-                            <small>Sample data: Species monitoring records</small>
+                            <h3>Biodiversity Hotspots Growth Rate</h3>
+                            <canvas id="biodiversityChart" width="400" height="250"></canvas>
+                            <small>Sample data: Species population percentage changes</small>
                         </div>
                     </div>
+                    <!-- Climate Observations Chart -->
                     <div class="insight-card">
                         <div class="icon"><i>🌡️</i></div>
                         <div class="card-body">
-                            <h3>Climate Observations</h3>
-                            <p>Average temperature (°C) and total precipitation (mm) by location and year. Drought severity classified from None to Extreme.</p>
-                            <small>Sample data: Climate metrics database</small>
+                            <h3>Average Temperature &amp; Precipitation</h3>
+                            <canvas id="climateChart" width="400" height="250"></canvas>
+                            <small>Sample data: Average temperature (°C) and precipitation (mm) by region</small>
                         </div>
                     </div>
                 </div>
@@ -254,45 +260,141 @@
             </div>
         </section>
 
-        <!-- Project Documentation Section -->
-        <section id="project-documentation" class="section section-documentation">
-            <div class="container">
-                <div class="section-header">
-                    <h2>📄 Project Documentation</h2>
-                    <p>Setup instructions, methodology, and how the system supports sustainable land management.</p>
-                </div>
-                <div class="documentation-content">
-                    <div class="doc-section">
-                        <h3>🚀 Quick Start</h3>
-                        <ol>
-                            <li>Clone the repository: <code>git clone https://github.com/San-Yamin/Life-on-Land.git</code></li>
-                            <li>Import the schema: <code>mysql -u username -p life_on_land &lt; life_on_land_schema.sql</code></li>
-                            <li>Start querying: Use included sample queries or customize for your data</li>
-                        </ol>
-                    </div>
-                    <div class="doc-section">
-                        <h3>📚 Methodology</h3>
-                        <p>The project is designed to address the needs by providing a comprehensive database that tracks and analyzes key environmental metrics in forests situated in Myanmar. Data sources include forestdepartmentgov.mm and worldrainforest.com.</p>
-                        <p>Calculations include: forest cover change (deforested/reforested areas), carbon sequestration rates, biodiversity hotspot identification, climate metrics (temperature/precipitation), and CO2 balance analysis.</p>
-                    </div>
-                    <div class="doc-section">
-                        <h3>🎯 SDG 15 Alignment</h3>
-                        <p>This project contributes to <strong>Sustainable Development Goal 15: Life on Land</strong> by supporting:</p>
-                        <ul>
-                            <li>Sustainable forest management</li>
-                            <li>Combating deforestation</li>
-                            <li>Halting biodiversity loss</li>
-                            <li>Land degradation monitoring</li>
-                        </ul>
-                    </div>
-                    <div class="doc-section">
-                        <h3>📦 Repository</h3>
-                        <p>Full source code and SQL schema available at: <a href="https://github.com/San-Yamin/Life-on-Land" target="_blank">https://github.com/San-Yamin/Life-on-Land</a></p>
-                        <p>Contains: SQL schema (life_on_land_schema.sql), frontend (index.html + style.css), sample data, and documentation.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <!-- Initialize Charts -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Forest Cover Change Chart - Sample data for 2022-2024
+                const forestCoverData = {
+                    labels: ['Bago Yoma', 'Irrawaddy Delta', 'Northern Hills', 'Delta Mixed', 'Shan State'],
+                    datasets: [{
+                        label: 'Deforested (ha)',
+                        data: [125.50, 89.20, 210.50, 156.30, 189.20],
+                        backgroundColor: 'rgba(220, 53, 69, 0.5)',
+                        borderColor: 'rgba(220, 53, 69, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Reforested (ha)',
+                        data: [45.20, 25.10, 75.30, 42.80, 55.60],
+                        backgroundColor: 'rgba(40, 167, 69, 0.5)',
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        borderWidth: 1
+                    }]
+                    ]
+                };
+                const forestCoverCtx = document.getElementById('forestCoverChart').getContext('2d');
+                new Chart(forestCoverCtx, {
+                    type: 'bar',
+                    data: forestCoverData,
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'top' },
+                            title: { display: false }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Hectares' } }
+                        }
+                    }
+                });
+
+                // Carbon Sequestration Chart - Sample data
+                const carbonData = {
+                    labels: ['Bago Yoma', 'Irrawaddy Delta', 'Northern Hills', 'Delta Mixed', 'Shan State'],
+                    datasets: [{
+                        label: 'CO2 Sequestered (tonnes)',
+                        data: [85200.50, 42500.75, 112500.80, 67800.45, 78900.60],
+                        backgroundColor: 'rgba(25, 135, 84, 0.5)',
+                        borderColor: 'rgba(25, 135, 84, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'CO2 Emitted (tonnes)',
+                        data: [21500.30, 11200.50, 28900.60, 17800.30, 20100.50],
+                        backgroundColor: 'rgba(220, 53, 69, 0.5)',
+                        borderColor: 'rgba(220, 53, 69, 1)',
+                        borderWidth: 1
+                    }]
+                    }
+                };
+                const carbonCtx = document.getElementById('carbonSequestrationChart').getContext('2d');
+                new Chart(carbonCtx, {
+                    type: 'bar',
+                    data: carbonData,
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'top' },
+                            title: { display: false }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Tonnes' } }
+                        }
+                    }
+                });
+
+                // Biodiversity Chart - Sample data
+                const biodiversityData = {
+                    labels: ['Asian Elephant', 'Tiger', 'Irrawaddy Dolphin', 'Sun Bear', 'Pygmy Slow Loris'],
+                    datasets: [{
+                        label: 'Population Growth (%)',
+                        data: [7.1, 20.0, 6.9, 8.6, 4.7],
+                        backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                    };
+                const biodiversityCtx = document.getElementById('biodiversityChart').getContext('2d');
+                new Chart(biodiversityCtx, {
+                    type: 'bar',
+                    data: biodiversityData,
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'top' },
+                            title: { display: false }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Growth %' } }
+                        }
+                    }
+                });
+
+                // Climate Chart - Sample data
+                const climateData = {
+                    labels: ['Bago Yoma', 'Irrawaddy Delta', 'Northern Hills', 'Delta Mixed', 'Shan State'],
+                    datasets: [{
+                        label: 'Avg Temperature (°C)',
+                        data: [24.5, 26.8, 22.1, 25.3, 23.8],
+                        backgroundColor: 'rgba(255, 159, 64, 0.5)',
+                        borderColor: 'rgba(255, 159, 64, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Total Precipitation (mm)',
+                        data: [1850.5, 2100.3, 2500.8, 1950.2, 2300.6],
+                        backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                    };
+                const climateCtx = document.getElementById('climateChart').getContext('2d');
+                new Chart(climateCtx, {
+                    type: 'bar',
+                    data: climateData,
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'top' },
+                            title: { display: false }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Values' } }
+                        }
+                    }
+                });
+            });
+        </script>
 
     </main>
 
