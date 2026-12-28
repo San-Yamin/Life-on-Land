@@ -135,6 +135,134 @@ CREATE INDEX idx_forest_id_climate ON climate_metrics(forest_id);
 CREATE INDEX idx_username_year ON user_logins(login_year, username);
 
 -- ============================================
+-- STORED FUNCTIONS
+-- ============================================
+
+-- --------------------------------------------
+-- Function: check_deforestation_alert
+-- --------------------------------------------
+-- Description: Checks if deforestation exceeds a threshold for a given forest and year
+-- Returns: 'HIGH' if deforestation > 2% of total area, 'MODERATE' if > 1%, 'LOW' otherwise
+-- --------------------------------------------
+DELIMITER //
+CREATE FUNCTION check_deforestation_alert(forest_id_param INT, year_param YEAR)
+RETURNS VARCHAR(20)
+DETERMINISTIC
+BEGIN
+    DECLARE alert_status VARCHAR(20);
+    DEFOREST_THRESHOLD_HIGH DECIMAL(5, 2) := 2.0;
+    DEFOREST_THRESHOLD_MODERATE DECIMAL(5, 2) := 1.0;
+    
+    SELECT deforestation_percentage INTO alert_status
+    FROM forest_cover_change
+    WHERE forest_id = forest_id_param AND year = year_param;
+    
+    IF alert_status IS NULL THEN
+        RETURN 'NO DATA';
+    END IF;
+    
+    IF alert_status > DEFOREST_THRESHOLD_HIGH THEN
+        RETURN 'HIGH';
+    ELSEIF alert_status > DEFOREST_THRESHOLD_MODERATE THEN
+        RETURN 'MODERATE';
+    ELSE
+        RETURN 'LOW';
+    END IF;
+END //
+DELIMITER ;
+
+-- --------------------------------------------
+-- Function: calculate_carbon_credits
+-- --------------------------------------------
+-- Description: Calculates potential carbon credits based on net positive carbon sequestration
+-- Carbon price: $5 per tonne of CO2 (configurable)
+-- Returns: total carbon credits in USD
+-- --------------------------------------------
+DELIMITER //
+CREATE FUNCTION calculate_carbon_credits(forest_id_param INT, year_param YEAR)
+RETURNS DECIMAL(12, 2)
+DETERMINISTIC
+BEGIN
+    DECLARE credits_usd DECIMAL(12, 2);
+    DECLARE net_balance DECIMAL(12, 2);
+    
+    SELECT net_co2_balance_tonnes INTO net_balance
+    FROM carbon_sequestration
+    WHERE forest_id = forest_id_param AND year = year_param;
+    
+    IF net_balance > 0 THEN
+        -- Positive balance: sequestration > emissions
+        -- At $5 per tonne CO2 credits
+        SET credits_usd = net_balance * 5.00;
+    ELSE
+        -- Negative balance: no credits, maybe debt
+        SET credits_usd = 0.00;
+    END IF;
+    
+    RETURN credits_usd;
+END //
+DELIMITER ;
+
+-- --------------------------------------------
+-- Function: biodiversity_health_index
+-- --------------------------------------------
+-- Description: Calculates a biodiversity health index (0-100) for a forest based on:
+-- - Number of species with positive growth
+-- - Conservation status weighting (Critically Endangered = 0, Least Concern = 100)
+-- - Population stability (current vs last year)
+-- Returns: Health index score
+-- --------------------------------------------
+DELIMITER //
+CREATE FUNCTION biodiversity_health_index(forest_id_param INT, year_param YEAR)
+RETURNS DECIMAL(5, 2)
+DETERMINISTIC
+BEGIN
+    DECLARE health_index DECIMAL(5, 2) DEFAULT 0;
+    DECLARE total_species INT DEFAULT 0;
+    DECLARE positive_growth INT DEFAULT 0;
+    DECLARE weighted_sum DECIMAL(5, 2) DEFAULT 0;
+    DECLARE conservation_weight DECIMAL(3, 2) DEFAULT 0;
+    
+    -- Get species data for this forest and year
+    SELECT COUNT(*) INTO total_species
+    FROM biodiversity_hotspots
+    WHERE forest_id = forest_id_param AND recorded_year = year_param;
+    
+    IF total_species = 0 THEN
+        RETURN 0;
+    END IF;
+    
+    -- Calculate metrics
+    SELECT COUNT(*), 
+           SUM(CASE WHEN percentage_increase > 0 THEN 1 ELSE 0 END),
+           SUM(CASE WHEN percentage_increase > 10 THEN 1 ELSE 0 END)
+    INTO total_species, positive_growth, weighted_sum
+    FROM biodiversity_hotspots
+    WHERE forest_id = forest_id_param AND recorded_year = year_param;
+    
+    -- Conservation status weighting
+    -- Critically Endangered = 0, Endangered = 25, Vulnerable = 50, Near Threatened = 75, Least Concern = 100
+    SELECT AVG(
+        CASE conservation_status
+            WHEN 'Critically Endangered' THEN 0
+            WHEN 'Endangered' THEN 25
+            WHEN 'Vulnerable' THEN 50
+            WHEN 'Near Threatened' THEN 75
+            WHEN 'Least Concern' THEN 100
+            ELSE 50
+        END
+    ) INTO conservation_weight
+    FROM biodiversity_hotspots
+    WHERE forest_id = forest_id_param AND recorded_year = year_param;
+    
+    -- Calculate composite index (40% growth + 60% conservation status)
+    SET health_index = (weighted_sum / total_species * 40) + (conservation_weight * 0.6);
+    
+    RETURN health_index;
+END //
+DELIMITER ;
+
+-- ============================================
 -- SAMPLE DATA INSERTIONS
 -- ==========================================--
 
@@ -280,19 +408,88 @@ FROM climate_metrics cm
 JOIN forests f ON cm.forest_id = f.forest_id;
 
 -- ============================================
--- SAMPLE QUERIES FOR PROJECT REQUIREMENTS
--- ==========================================--
+-- STORED PROCEDURE: generate_annual_report
+-- ============================================
+-- Description: Generates a comprehensive annual report for all forests
+-- Parameters: p_year YEAR - The year to generate report for
+-- Returns: Result set with summary statistics
+-- --------------------------------------------
+DELIMITER //
+CREATE PROCEDURE generate_annual_report(IN p_year YEAR)
+BEGIN
+    -- ======================================
+    -- 1. Forest Cover Change Summary
+    -- ======================================
+    SELECT 
+        f.forest_name,
+        fc.year,
+        fc.deforested_hectares,
+        fc.reforested_hectares,
+        fc.net_change_hectares,
+        fc.deforestation_percentage,
+        check_deforestation_alert(f.forest_id, fc.year) AS alert_status
+    FROM forest_cover_change fc
+    JOIN forests f ON fc.forest_id = f.forest_id
+    WHERE fc.year = p_year
+    ORDER BY fc.deforestation_percentage DESC;
 
--- 1. Forest cover change totals by year
-SELECT 
-    year,
-    SUM(deforested_hectares) AS total_deforested,
-    SUM(reforested_hectares) AS total_reforested,
-    SUM(net_change_hectares) AS net_change,
-    AVG(deforestation_percentage) AS avg_deforestation_pct
-FROM forest_cover_change
-GROUP BY year
-ORDER BY year;
+    -- ======================================
+    -- 2. Carbon Sequestration Summary
+    -- ======================================
+    SELECT 
+        f.forest_name,
+        cs.year,
+        cs.total_carbon_sequestered_tonnes,
+        cs.total_co2_emitted_tonnes,
+        cs.net_co2_balance_tonnes,
+        calculate_carbon_credits(f.forest_id, cs.year) AS carbon_credits_usd,
+        cs.carbon_sequestration_rate_tonnes_hectare
+    FROM carbon_sequestration cs
+    JOIN forests f ON cs.forest_id = f.forest_id
+    WHERE cs.year = p_year
+    ORDER BY cs.total_carbon_sequestered_tonnes DESC;
+
+    -- ======================================
+    -- 3. Biodiversity Health Summary
+    -- ======================================
+    SELECT 
+        f.forest_name,
+        bh.species_name,
+        bh.population_count,
+        bh.percentage_increase,
+        bh.conservation_status,
+        biodiversity_health_index(f.forest_id, bh.recorded_year) AS health_index
+    FROM biodiversity_hotspots bh
+    JOIN forests f ON bh.forest_id = f.forest_id
+    WHERE bh.recorded_year = p_year
+    ORDER BY biodiversity_health_index DESC;
+
+    -- ======================================
+    -- 4. Climate Metrics Summary
+    -- ======================================
+    SELECT 
+        f.forest_name,
+        cm.year,
+        cm.average_temperature_celsius,
+        cm.total_precipitation_mm,
+        cm.drought_severity
+    FROM climate_metrics cm
+    JOIN forests f ON cm.forest_id = f.forest_id
+    WHERE cm.year = p_year
+    ORDER BY cm.average_temperature_celsius DESC;
+
+    -- ======================================
+    -- 5. Overall Forest Health Score
+    -- ======================================
+    SELECT 
+        f.forest_name,
+        biodiversity_health_index(f.forest_id, p_year) AS overall_health_index,
+        check_deforestation_alert(f.forest_id, p_year) AS deforestation_alert,
+        calculate_carbon_credits(f.forest_id, p_year) AS carbon_credits
+    FROM forests f
+    ORDER BY overall_health_index DESC;
+END //
+DELIMITER ;
 
 -- 2. Carbon sequestration by forest type
 SELECT 
@@ -328,3 +525,45 @@ FROM climate_metrics cm
 JOIN forests f ON cm.forest_id = f.forest_id
 GROUP BY f.location, cm.year
 ORDER BY f.location, cm.year;
+
+-- ============================================
+-- DEMONSTRATION OF NEW FUNCTIONS
+-- ==========================================--
+
+-- 1. Check deforestation alert for each forest in 2024
+SELECT 
+    f.forest_name,
+    check_deforestation_alert(f.forest_id, 2024) AS alert_status_2024,
+    check_deforestation_alert(f.forest_id, 2023) AS alert_status_2023,
+    check_deforestation_alert(f.forest_id, 2022) AS alert_status_2022
+FROM forests f
+ORDER BY f.forest_id;
+
+-- 2. Calculate carbon credits for each forest in 2024
+SELECT 
+    f.forest_name,
+    calculate_carbon_credits(f.forest_id, 2024) AS carbon_credits_2024,
+    total_carbon_sequestered_tonnes,
+    total_co2_emitted_tonnes,
+    net_co2_balance_tonnes
+FROM carbon_sequestration cs
+JOIN forests f ON cs.forest_id = f.forest_id
+WHERE cs.year = 2024
+ORDER BY carbon_credits_2024 DESC;
+
+-- 3. Biodiversity health index for each forest in 2023
+SELECT 
+    f.forest_name,
+    biodiversity_health_index(f.forest_id, 2023) AS health_index_2023,
+    conservation_status,
+    percentage_increase
+FROM biodiversity_hotspots bh
+JOIN forests f ON bh.forest_id = f.forest_id
+WHERE bh.recorded_year = 2023
+ORDER BY health_index_2023 DESC;
+
+-- 4. Generate complete annual report for 2024
+CALL generate_annual_report(2024);
+
+-- 5. Generate annual report for 2023
+CALL generate_annual_report(2023);

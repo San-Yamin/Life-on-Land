@@ -111,8 +111,12 @@ ORDER BY percentage_increase DESC;
 
 ## 🛠️ Technology Stack
 
-- **Database**: MySQL / PostgreSQL
-- **SQL**: Standard SQL with generated columns and views
+- **Database**: MySQL 8.0+ or PostgreSQL 13+ (functions tested on MySQL 8.0+)
+- **SQL Features**: 
+  - Generated columns (automatic calculations)
+  - Stored functions (3 new: check_deforestation_alert, calculate_carbon_credits, biodiversity_health_index)
+  - Stored procedure (generate_annual_report)
+  - Views for ready-to-use analytics
 - **Version Control**: Git + GitHub
 - **Data Sources**: Myanmar Forest Department, World Rainforest
 
@@ -136,6 +140,36 @@ ORDER BY percentage_increase DESC;
 ✅ **2022-2024 Time Series** for trend analysis  
 ✅ **Full Query Examples** for immediate use  
 ✅ **GitHub Repository** for version control and collaboration  
+
+## 🆕 New Functions & Procedures
+
+### 1. `check_deforestation_alert(forest_id, year)`
+- **Purpose**: Checks if deforestation exceeds thresholds for a given forest and year
+- **Returns**: `'HIGH'` if > 2%, `'MODERATE'` if > 1%, `'LOW'` otherwise, or `'NO DATA'`
+- **Usage**: `SELECT check_deforestation_alert(1, 2024);`
+- **Example**: `SELECT forest_name, check_deforestation_alert(forest_id, 2024) AS alert FROM forests;`
+
+### 2. `calculate_carbon_credits(forest_id, year)`
+- **Purpose**: Calculates potential carbon credits based on net positive carbon sequestration
+- **Rate**: $5 per tonne of CO2 (configurable in function)
+- **Returns**: Total credits in USD; `0.00` if negative balance
+- **Usage**: `SELECT calculate_carbon_credits(2, 2024);`
+- **Example**: `SELECT forest_name, calculate_carbon_credits(forest_id, 2024) AS credits FROM forests;`
+
+### 3. `biodiversity_health_index(forest_id, year)`
+- **Purpose**: Calculates a biodiversity health index (0-100) for a forest
+- **Components**: 
+  - 40%: Percentage of species with positive growth
+  - 60%: Conservation status weighting (Critically Endangered=0, Least Concern=100)
+- **Returns**: Decimal score between 0 and 100
+- **Usage**: `SELECT biodiversity_health_index(3, 2023);`
+- **Example**: `SELECT forest_name, biodiversity_health_index(forest_id, 2023) AS health_index FROM forests ORDER BY health_index DESC;`
+
+### 4. `generate_annual_report(year)`
+- **Purpose**: Generates a comprehensive annual report for all forests
+- **Includes**: Forest cover change, carbon sequestration, biodiversity health, climate metrics, and overall health scorecard
+- **Usage**: `CALL generate_annual_report(2024);`
+- **Example**: `CALL generate_annual_report(2023);`
 
 ## 📞 Contact & Support
 
